@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "Native 120/144Hz GPU shaders for Aureum Window Motion and Lumen active window borders synced to your Aureum Shell accent.",
+        "EnabledByDefault": false,
+        "License": "GPL",
+        "Name": "Aureum Lumen"
+    },
+    "X-KDE-Ordering": 50,
+    "X-Plasma-API": "",
+    "org.kde.kwin.effect": {
+        "exclusiveGroup": "toplevel-open-close-animation"
+    }
+}
