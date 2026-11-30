@@ -1,0 +1,80 @@
+# Maintainer: Sadistical
+# Built by staging/aur-pkg-2/release.py from the live tree (build-bundle.sh --public); do not edit pkgver,
+# pkgrel or sha256sums by hand: release.py writes them and regenerates .SRCINFO.
+pkgname=aureum-shell
+pkgver=2026.11.29.2
+pkgrel=1
+pkgdesc="Aureum desktop shell for KDE Plasma 6 on Wayland: bars, launcher devices, wheels, looks and drawers"
+arch=('any')
+# The one public address (owner's decision, 29 Nov 2026). Everything else (url, source, release.py's
+# reachability check) is derived from this line; change it here only.
+_github=https://github.com/Sadistical/aureum-shell
+url=$_github
+# Aureum's own code is GPL-3.0-or-later; the rest are the licences of the third-party work the package carries
+# (NOTICE.md says which is which; staging/aur-licences-1/inventory.json is the audit behind this line).
+license=('GPL-3.0-or-later' 'GPL-3.0-only' 'GPL-2.0-or-later' 'LGPL-2.0-or-later' 'MIT' 'Apache-2.0'
+         'BSD-3-Clause' 'ISC' 'OFL-1.1' 'CC-BY-4.0' 'Unlicense' 'CC0-1.0')
+# >>> dependencies: generated from aureum-settings/doctor/deps.conf by doctor/deps.py; edit the table, not these lines
+depends=(python pyside6 qt6-tools kconfig plasma-workspace systemd layer-shell-qt kirigami qt6-declarative
+         qt6-multimedia python-pillow python-numpy python-dbus python-gobject python-psutil spectacle
+         noto-fonts kservice xdg-utils libnotify glib2 godot mpv ffmpegthumbnailer libkscreen networkmanager
+         libpulse wireplumber bluez-utils kdialog kde-cli-tools plasma-desktop qt6-webengine tesseract
+         tesseract-data-eng qrencode libsecret ffmpeg yt-dlp gstreamer gst-plugin-pipewire gst-plugins-base
+         gst-plugins-ugly gst-plugins-bad gst-libav kwin aurorae plasma5support kirigami-addons)
+optdepends=('desktop-file-utils: Mesh: app list refresh after a sync'
+            'gtk-update-icon-cache: Mesh: icon refresh after a sync'
+            'tailscale: Aureum Mesh between your own computers'
+            'kitty: terminal looks'
+            'konsole: terminal looks for Konsole'
+            'fastfetch: terminal looks'
+            'dolphin: file manager button'
+            'nvidia-utils: GPU readout (NVIDIA cards only)'
+            'nmap: Sentinel network scan'
+            'bubblewrap: Sentinel sandbox'
+            'ufw: Phone Link firewall rule, Sentinel'
+            'android-tools: Phone drawer (Android over USB)'
+            'scrcpy: Phone drawer (Android screen)'
+            'ollama: Lens on this machine, Aura natural-language commands'
+            'openai-codex: Lens, Studio, describe-an-icon, Sentinel advisor, quest auto-tester'
+            'claude-code: Lens and the quest auto-tester'
+            'kdotool: media drawer: raising the player window')
+# <<< dependencies
+install=aureum-shell.install
+options=('!strip' '!debug')
+# The release asset (the public bundle release.py builds), attached to the tagged release v$pkgver;
+# not GitHub's automatic source archive.
+_bundle=aureum-shell-$pkgver
+source=("$_bundle.tar.gz::$_github/releases/download/v$pkgver/$_bundle.tar.gz")
+sha256sums=('c5e439895ac95ec103f684c543f091393690399b699711adc38b286128ca2b56')
+
+package() {
+  local b="$srcdir/$_bundle"
+  [[ -f $b/install.sh && -f $b/manifest.tsv && -d $b/payload && -f $b/aureum ]] \
+    || { echo "the release asset is not an Aureum package bundle: $_bundle" >&2; return 1; }
+  install -d "$pkgdir/usr/share/aureum"
+  cp -a --no-preserve=ownership "$b/." "$pkgdir/usr/share/aureum/"
+  rm -f "$pkgdir/usr/share/aureum/aureum"
+  echo "$pkgver" > "$pkgdir/usr/share/aureum/VERSION"
+  chmod -R u=rwX,go=rX "$pkgdir/usr/share/aureum"
+  chmod 755 "$pkgdir/usr/share/aureum/install.sh" "$pkgdir/usr/share/aureum/uninstall.sh" \
+            "$pkgdir/usr/share/aureum/desktop-setup.sh"
+  install -Dm755 "$b/aureum" "$pkgdir/usr/bin/aureum"
+  # Licence texts (I9): LICENSE and NOTICE.md at the top; the shared texts of aureum-settings/LICENSES/ under
+  # LICENSES/; and every licence, notice, change note or source list that sits beside third-party work, at
+  # any depth, under third-party/<its path below .local/share/ or Pictures/>, so files of the same name
+  # (39 fastfetch-looks/*/LICENSE) never overwrite each other.
+  local lic="$pkgdir/usr/share/licenses/$pkgname" pl="$pkgdir/usr/share/aureum/payload" f rel n=0
+  install -Dm644 "$b/LICENSE" "$b/NOTICE.md" -t "$lic/"
+  install -d "$lic/LICENSES" "$lic/third-party"
+  [[ -d $pl/.local/share/aureum-settings/LICENSES ]] \
+    || { echo "aureum-settings/LICENSES is missing from the bundle" >&2; return 1; }
+  install -Dm644 "$pl"/.local/share/aureum-settings/LICENSES/* -t "$lic/LICENSES/"
+  while IFS= read -r -d '' f; do
+    rel=${f#"$pl"/}; rel=${rel#.local/share/}
+    install -Dm644 "$f" "$lic/third-party/$rel"; n=$((n + 1))
+  done < <(find "$pl" -type f -not -path '*/aureum-settings/LICENSES/*' \( -iname '*LICENSE*' \
+             -o -iname 'OFL.txt' -o -iname 'COPYING*' -o -iname 'NOTICE*' -o -name 'AUREUM-CHANGES.txt' \
+             -o -name 'PROVENANCE.txt' -o -path '*/aureum-settings/symbols/SOURCES.txt' \
+             -o -path '*/icons/AureumGoldFolders/README.txt' \) -print0)
+  (( n > 0 )) || { echo "no third-party licence files found in the payload" >&2; return 1; }
+}

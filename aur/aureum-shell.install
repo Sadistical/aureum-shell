@@ -1,0 +1,42 @@
+# pacman runs these as root, outside every user's desktop session. They can only print: putting a user's panels,
+# look and shortcut keys back needs that user's own Plasma session and shortcut service, so it cannot be done from
+# here. The tool that does it stays in each user's state folder, also after the package is removed.
+
+_aureum_users() {
+  # Read-only look for users whose home has an Aureum setup (default state folder only; a user with their own
+  # XDG_STATE_HOME is not found here). Nothing is run as them.
+  getent passwd 2>/dev/null | while IFS=: read -r name _pw uid _gid _gecos home _shell; do
+    [ "$uid" -ge 1000 ] 2>/dev/null && [ "$uid" -lt 60000 ] || continue
+    st="$home/.local/state/aureum-installer"
+    if [ -e "$st/record.tsv" ] || [ -e "$st/desktop-backups.tsv" ]; then printf '    %s\n' "$name"; fi
+  done
+}
+
+post_install() {
+  echo "Aureum is installed for every user, but set up for none yet."
+  echo "As your own user (not root), run:   aureum setup"
+  echo "To look first without changing anything:   aureum setup --dry-run"
+}
+
+post_upgrade() {
+  echo "To bring your own Aureum files up to this version, run as your user:   aureum update"
+}
+
+pre_remove() {
+  users=$(_aureum_users)
+  if [ -n "$users" ]; then
+    echo "Aureum is still set up for these users:"
+    printf '%s\n' "$users"
+  fi
+  echo "Removing the package does not give a user's desktop back; pacman cannot do that for them."
+  echo "Each user who ran 'aureum setup' runs this as themselves (it stays in their home, also after removal):"
+  echo "    bash ~/.local/state/aureum-installer/kit/uninstall.sh"
+  echo "It puts back the panels, look and shortcut keys saved before setup, stops Aureum's services"
+  echo "and removes Aureum's files. Add --dry-run to look first."
+}
+
+post_remove() {
+  echo "Aureum's files in home folders stay until each user runs, as themselves:"
+  echo "    bash ~/.local/state/aureum-installer/kit/uninstall.sh"
+  echo "(or \$XDG_STATE_HOME/aureum-installer/kit/uninstall.sh if they set XDG_STATE_HOME)"
+}
