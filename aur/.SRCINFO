@@ -1,6 +1,6 @@
 pkgbase = aureum-shell
 	pkgdesc = Aureum desktop shell for KDE Plasma 6 on Wayland: bars, launcher devices, wheels, looks and drawers
-	pkgver = 2026.12.06.2
+	pkgver = 2026.12.06.3
 	pkgrel = 1
 	url = https://github.com/Sadistical/aureum-shell
 	install = aureum-shell.install
@@ -89,7 +89,7 @@ pkgbase = aureum-shell
 	optdepends = smartmontools: Storage drawer SMART health drill-down
 	options = !strip
 	options = !debug
-	source = aureum-shell-2026.12.06.2.tar.gz::https://github.com/Sadistical/aureum-shell/releases/download/v2026.12.06.2/aureum-shell-2026.12.06.2.tar.gz
-	sha256sums = 1bfe5c2f2bba9c49f6344491bffa7165bbe3230c1287b3c9ffe36fd92f82c2cb
+	source = aureum-shell-2026.12.06.3.tar.gz::https://github.com/Sadistical/aureum-shell/releases/download/v2026.12.06.3/aureum-shell-2026.12.06.3.tar.gz
+	sha256sums = 4687e365f9d233944324b9c46235772ec96d63f8acdb433f7f1357ae1b1f1cba
 
 pkgname = aureum-shell
