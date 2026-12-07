@@ -2,7 +2,7 @@
 # Built by staging/aur-pkg-2/release.py from the live tree (build-bundle.sh --public); do not edit pkgver,
 # pkgrel or sha256sums by hand: release.py writes them and regenerates .SRCINFO.
 pkgname=aureum-shell
-pkgver=2026.12.06
+pkgver=2026.12.06.2
 pkgrel=1
 pkgdesc="Aureum desktop shell for KDE Plasma 6 on Wayland: bars, launcher devices, wheels, looks and drawers"
 arch=('any')
@@ -20,13 +20,12 @@ depends=(python pyside6 qt6-tools kconfig plasma-workspace systemd layer-shell-q
          noto-fonts kservice xdg-utils libnotify glib2 godot mpv ffmpegthumbnailer libkscreen networkmanager
          libpulse wireplumber bluez-utils kdialog kde-cli-tools plasma-desktop qt6-webengine tesseract
          tesseract-data-eng qrencode libsecret ffmpeg yt-dlp gstreamer gst-plugin-pipewire gst-plugins-base
-         gst-plugins-ugly gst-plugins-bad gst-libav kwin aurorae plasma5support kirigami-addons)
+         gst-plugins-ugly gst-plugins-bad gst-libav fastfetch kwin aurorae plasma5support kirigami-addons)
 optdepends=('desktop-file-utils: Mesh: app list refresh after a sync'
             'gtk-update-icon-cache: Mesh: icon refresh after a sync'
             'tailscale: Aureum Mesh between your own computers'
             'kitty: terminal looks'
             'konsole: terminal looks for Konsole'
-            'fastfetch: terminal looks'
             'dolphin: file manager button'
             'nvidia-utils: GPU readout (NVIDIA cards only)'
             'nmap: Sentinel network scan'
@@ -49,7 +48,7 @@ options=('!strip' '!debug')
 # not GitHub's automatic source archive.
 _bundle=aureum-shell-$pkgver
 source=("$_bundle.tar.gz::$_github/releases/download/v$pkgver/$_bundle.tar.gz")
-sha256sums=('be051b3e570e362b366170f40b2fb3711ea6488ac2e8a159cee0570ec1c0c538')
+sha256sums=('1bfe5c2f2bba9c49f6344491bffa7165bbe3230c1287b3c9ffe36fd92f82c2cb')
 
 package() {
   local b="$srcdir/$_bundle"
