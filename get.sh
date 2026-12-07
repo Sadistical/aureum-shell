@@ -22,7 +22,7 @@ echo "==> Cloning Aureum Shell package metadata..."
 git clone --depth 1 https://github.com/Sadistical/aureum-shell.git "$WORK/repo"
 
 echo "==> Building & installing aureum-shell pacman package (makepkg -si)..."
-(cd "$WORK/repo/aur" && makepkg -si)
+(cd "$WORK/repo/aur" && makepkg -si </dev/tty)
 
 echo "==> Running aureum setup for user '$USER'..."
-exec /usr/bin/aureum setup
+/usr/bin/aureum setup </dev/tty
