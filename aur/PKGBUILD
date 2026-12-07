@@ -2,10 +2,10 @@
 # Built by staging/aur-pkg-2/release.py from the live tree (build-bundle.sh --public); do not edit pkgver,
 # pkgrel or sha256sums by hand: release.py writes them and regenerates .SRCINFO.
 pkgname=aureum-shell
-pkgver=2026.11.30.1
+pkgver=2026.12.06
 pkgrel=1
 pkgdesc="Aureum desktop shell for KDE Plasma 6 on Wayland: bars, launcher devices, wheels, looks and drawers"
-arch=('x86_64')
+arch=('any')
 # The one public address (owner's decision, 29 Nov 2026). Everything else (url, source, release.py's
 # reachability check) is derived from this line; change it here only.
 _github=https://github.com/Sadistical/aureum-shell
@@ -37,52 +37,22 @@ optdepends=('desktop-file-utils: Mesh: app list refresh after a sync'
             'ollama: Lens on this machine, Aura natural-language commands'
             'openai-codex: Lens, Studio, describe-an-icon, Sentinel advisor, quest auto-tester'
             'claude-code: Lens and the quest auto-tester'
-            'kdotool: media drawer: raising the player window')
+            'kdotool: media drawer: raising the player window'
+            'candy-icons-git: icon theme of the public looks (Breeze without it)'
+            'ttf-hack: fixed-width font of the public looks (the current one stays without it)'
+            'ddcutil: Power drawer external monitor brightness'
+            'smartmontools: Storage drawer SMART health drill-down')
 # <<< dependencies
-# KWin's native effect factory embeds the upstream version in its ABI identifier.
-# Pacman ignores pkgrel in this constraint, so rebuilds of the same KWin version can upgrade.
-_kwin_abi=6.8.3
-depends+=("kwin=$_kwin_abi" libepoxy libdrm vulkan-icd-loader kcoreaddons kwindowsystem libx11 wayland qt6-base)
-makedepends=(cmake extra-cmake-modules gcc make pkgconf vulkan-headers)
 install=aureum-shell.install
 options=('!strip' '!debug')
 # The release asset (the public bundle release.py builds), attached to the tagged release v$pkgver;
 # not GitHub's automatic source archive.
 _bundle=aureum-shell-$pkgver
 source=("$_bundle.tar.gz::$_github/releases/download/v$pkgver/$_bundle.tar.gz")
-sha256sums=('1e7f51c28e8a5af135fea1dc4bbe41e8de030383d5f28a2590d770d5c402fc70')
-
-# Keep native source in the AUR source tree so makepkg always compiles it locally.
-source_x86_64=(
-  CMakeLists.txt
-  aureum_window_motion.cpp
-  aureum_window_motion.h
-  main.cpp
-  metadata.json
-)
-sha256sums_x86_64=(
-  'e9fa30ff6032eb3ff82b899cbc08c91ad4aff8885aeb3c158e2e03be8a56bbbd'
-  '3e4cd690ccefc8d61b5726f21cd5f8dedb24d3b2cb3619f3fe9613145df74866'
-  'bee705871983e8d2a0aa9945551f41e2c6b62fd84e0eb7a1651397027fdf745f'
-  'fe94d37177183592501e3a4cca59ab8ec9e4185cb21fd374f86cd9adc84419d2'
-  '68758c466c4393a3d54ccad5efd82e098e961fbbbf44bd125f81257ba22e4fc5'
-)
-
-build() {
-  cmake -S "$srcdir" -B "$srcdir/kwin-build" \
-    -DAUREUM_KWIN_ABI="$_kwin_abi" \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_INSTALL_PREFIX=/usr \
-    -DCMAKE_SKIP_RPATH=ON \
-    -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins
-  cmake --build "$srcdir/kwin-build"
-}
+sha256sums=('be051b3e570e362b366170f40b2fb3711ea6488ac2e8a159cee0570ec1c0c538')
 
 package() {
   local b="$srcdir/$_bundle"
-  DESTDIR="$pkgdir" cmake --install "$srcdir/kwin-build" || return
-  [[ -f $pkgdir/usr/lib/qt6/plugins/kwin/effects/plugins/aureum_motion.so ]] \
-    || { echo 'Aureum KWin effect missing from package' >&2; return 1; }
   [[ -f $b/install.sh && -f $b/manifest.tsv && -d $b/payload && -f $b/aureum ]] \
     || { echo "the release asset is not an Aureum package bundle: $_bundle" >&2; return 1; }
   install -d "$pkgdir/usr/share/aureum"

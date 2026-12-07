@@ -9,6 +9,9 @@ Some widget folders of Aureum's own (`plasma/plasmoids/local.afterglow.*` other 
 the `local.aureum.video` wallpaper) say "MIT" in their `metadata.json`. MIT is compatible with the GPL;
 the whole package is distributed under GPL-3.0-or-later as stated above.
 
+Aureum's own splash screen (`plasma/look-and-feel/local.aureum.splash/`) says "GPL-2.0-or-later" in its
+`metadata.json`. That allows the GPL version 3, under which the whole package is distributed.
+
 ## Name and mark
 
 "Aureum" and the stepped-pyramid mark identify this project. The licence covers the code; it does not grant
@@ -106,9 +109,10 @@ endorse Aureum.
   in each file's SPDX header. GPL-2.0-or-later: `LICENSES/GPL-2.0-or-later.txt`. Changed: see
   `AUREUM-CHANGES.txt` in its folder.
 - **Breeze Plasma style** by the KDE Visual Design Group (`plasma/desktoptheme/aureum-onyx/`,
-  `plasma/desktoptheme/aureum-charcoal/`), https://invent.kde.org/plasma/libplasma. Its metadata says
-  "LGPL" without a version: `LICENSES/LGPL-2.0-or-later.txt`. Changed (recoloured): see
-  `AUREUM-CHANGES.txt` in each folder.
+  `plasma/desktoptheme/aureum-charcoal/`, `plasma/desktoptheme/afterglow-bar-moon/`),
+  https://invent.kde.org/plasma/libplasma. Its metadata says "LGPL" without a version:
+  `LICENSES/LGPL-2.0-or-later.txt`. Changed (recoloured; Moon Glass: its panel background and tab bar):
+  see `AUREUM-CHANGES.txt` in each folder.
 
 ### Code and artwork from other projects
 
